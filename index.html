@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Manajer Arena 5v5</title>
+<meta name="claude:search" content="Game manajer esports MOBA fiktif. Susun roster, atur taktik, latih pemain, dan jalani musim liga sampai grand final.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef0f7;--card:#fff;--ink:#171a35;--mut:#5d6180;--acc:#4b37d6;--gold:#a86b00;--line:#d6d9ea;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121430;--card:#1d2046;--ink:#eef0ff;--mut:#a6a9d0;--acc:#8f7dff;--gold:#ffc14d;--line:#343867;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121430;--card:#1d2046;--ink:#eef0ff;--mut:#a6a9d0;--acc:#8f7dff;--gold:#ffc14d;--line:#343867;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px}h1{font-size:26px;margin:6px 0}h2{font-size:17px;margin:18px 0 6px}
+.r{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);padding:8px 10px}
+button,select,input{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px}
+button{cursor:pointer}.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}small{color:var(--mut)}b.o{color:var(--gold)}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+body{font-family:Barlow,system-ui,sans-serif}main{padding-bottom:90px}
+h1,h2,.big{font-family:'Barlow Condensed',system-ui,sans-serif;line-height:1.1}h1{font-size:34px}h2{font-size:21px}
+.r{margin-bottom:6px;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 12px}
+.r>span:last-child{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+button{border-radius:10px;font-weight:600}button:disabled{opacity:.4}button:focus-visible{outline:3px solid var(--gold)}
+nav{position:fixed;left:0;right:0;bottom:0;margin:0;flex-wrap:nowrap;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));z-index:2}nav button{flex:1;max-width:150px;padding:10px 2px;font-size:13px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:linear-gradient(120deg,#2b1f8f,#6b1f6e);color:#fff;border-radius:14px;padding:18px 10px;margin-bottom:12px}.big{font-size:24px}.vs small{color:#e3dcff}
+.ov{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}.ov>div{max-width:640px;margin:auto}
+.bar{height:10px;background:#d6455d;border-radius:5px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#2f7fe0;transition:width .4s}
+
+.ov.dr{padding:8px 24px}.ov.dr>.draf{max-width:none;display:grid;grid-template-columns:104px minmax(0,1fr) 104px;gap:8px;text-align:center}
+.draf h2{margin:0 0 6px}.kol{display:flex;flex-direction:column;gap:3px}.slot{background:var(--card);border-left:3px solid #2f7fe0;border-radius:6px;padding:3px;font-size:13px;min-height:26px}.kol.o .slot{border-left-color:#d6455d}.slot.ban{opacity:.6;text-decoration:line-through}
+.baris{display:flex;gap:3px;align-items:center;margin-bottom:3px}.baris small{width:40px}.baris button{flex:1;min-width:0;padding:4px 1px;font-size:12px;line-height:1.2}
+.ov.dr{padding-left:10px;padding-right:10px}.ov.dr>.draf{max-width:640px;grid-template-columns:1fr 1fr}.draf .tengah{grid-column:1/-1;order:3}.baris{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}.baris small{grid-column:1/-1;width:auto;text-align:left;font-weight:600}.baris button{padding:9px 4px;font-size:14px}
+</style></head><body><main id="app"></main>
+<script>
+const ROLES=['EXP','Jungle','Mid','Gold','Roam'],K='arena-mgr-v1';
+// Nama:rating, urut EXP,Jungle,Mid,Gold,Roam; setelah ; = cadangan (nama:rating:posisi)
+const DATA={
+'Garuda Nova':'Zyn:88,Rexo:89,Kaze:87,Viro:89,Nubi:87;Arka:76:0',
+'Harimau Baja':'Juna:87,Dipa:93,Lyo:91,Seno:90,Bara:90;Koi:75:4',
+'Rajawali Fire':'Tara:82,Gale:83,Mika:82,Raka:85,Vex:81;Oro:73:0',
+'Komodo Tide':'Yudha:84,Niko:82,Zynx:80,Rexox:80,Kazex:81;Virox:74:2',
+'Badak Storm':'Nubix:83,Arkax:87,Junax:80,Dipax:85,Lyox:80;Senox:74:0,Barax:73:2',
+'Elang Senja':'Koix:80,Tarax:81,Galex:79,Mikax:80,Rakax:78;Vexx:73:0',
+'Naga Timur':'Orox:85,Yudhax:80,Nikox:79,Zynz:80,Rexoz:82;Kazez:75:1,Viroz:73:2,Nubiz:72:4',
+'Serigala Utara':'Arkaz:77,Junaz:78,Dipaz:77,Lyoz:78,Senoz:79;Baraz:70:0,Koiz:71:1',
+'Macan Royal':'Taraz:78,Galez:84,Mikaz:80,Rakaz:77,Vexz:78;Oroz:74:2,Yudhaz:72:3'};
+const TAK=['Seimbang','Agresif early','Main objektif','Late game'];
+let S=null,tab='main',ask=null,msg='';
+const $=document.getElementById('app'),rnd=n=>Math.random()*n,price=p=>Math.max(1,Math.round((p.v-65)**2/6));
+function fresh(){const t={};for(const n in DATA){const[a,b]=DATA[n].split(';');t[n]=a.split(',').map((x,i)=>{const[m,v]=x.split(':');return{n:m,v:+v,r:i,s:1}}).concat(b.split(',').map(x=>{const[m,v,r]=x.split(':');return{n:m,v:+v,r:+r,s:0}}))}return t}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function start(n){const t=fresh();let cash=60;if(!t[n]){t[n]=[];cash=420}
+const ids=Object.keys(t);if(ids.length%2)ids.push(null);const w=[],a=ids.slice();
+for(let i=0;i<a.length-1;i++){const m=[];for(let j=0;j<a.length/2;j++){const x=a[j],y=a[a.length-1-j];if(x&&y)m.push([x,y])}w.push(m);a.splice(1,0,a.pop())}
+dbl(w);S={me:n,t,cash,w,k:0,tk:0,tr:0,log:[],tab:{},po:null,champ:null,season:1};reset();tab=cash>100?'pasar':'main';save();draw()}
+function reset(){for(const n in S.t)S.tab[n]={m:0,k:0,g:0}}
+const line=n=>ROLES.map((_,i)=>S.t[n].find(p=>p.r==i&&p.s));
+function str(n){const l=line(n);return l.reduce((s,p)=>s+(p?p.v:60),0)/5}
+let LIVE=null;
+function watch(){const{a,b,g,X}=LIVE,o=document.createElement('div');o.className='ov';document.body.appendChild(o);
+let lim=Math.min(13,Math.floor((300/3.5/g.length-1)/2)),kj=10/(2*lim+1),n=0,w=[0,0],fast=1,timer,s,paused=0,D=[],F=null,KL=null;
+const st=p=>{const k=D.indexOf(p),q=line(k<5?a:b)[k%5];return q&&(q.st=q.st||{g:0,k:0,d:0,a:0})};
+function rec(x,y){if(LIVE.sc)return;const base=D.indexOf(x)<5?0:5,k=st(x),v=st(y);if(k)k.k++;if(v)v.d++;D.slice(base,base+5).filter(p=>p!=x).sort(()=>Math.random()-.5).slice(0,2).forEach(p=>{const q=st(p);if(q)q.a++})}
+function resolve(){if(!KL||KL.done)return;KL.done=1;KL.v.forEach(d=>{rec(KL.v.length>1?D[(D.indexOf(KL.a)<5?0:5)+Math.floor(rnd(5))]:KL.a,d);const k=D.indexOf(d),side=k<5?0:1;d.dead=2;d.x=BASE[side][0]+(k%5-2)*3.5;d.y=BASE[side][1]})}
+const cv=document.createElement('canvas');cv.width=cv.height=600;cv.style.cssText='display:block;width:min(100%,58vh);margin:0 auto;border-radius:12px';cv.setAttribute('aria-label','Peta pertandingan dilihat dari atas');
+const HOME=[[[11,30],[30,62],[43,57],[70,89],[55,78]],[[30,11],[70,38],[57,43],[89,70],[78,55]]],BASE=[[8,92],[92,8]],TW=[[8,35],[37,63],[65,92],[8,55],[28,72],[45,92],[8,74],[19,81],[26,92]];
+const tw=(d,k)=>{const p=TW[k];return d?[100-p[0],100-p[1]]:p};
+function move(i,r,j,at){const L=[[18,18],[50,50],[82,82]],fl=X[n][i][2];F=at?at:r<.55?(fl&&rnd(1)<.65?L[fl-1]:any(L)):r<.75?(s.m*kj<8?[33,33]:[67,67]):r<2?tw(1-i,Math.min(8,s.t[i])):BASE[1-i];KL=null;if(r<.55&&s.kill){const k=s.kill;KL={a:D[k.i*5+names([a,b][k.i]).indexOf(k.p)],v:k.vs.map(x=>D[(1-k.i)*5+x]),at:F,time:0,msg:k.p+' membunuh '+k.vs.map(x=>names([a,b][1-k.i])[x]).join(', '),done:0};s.kill=null}}
+function paint(ms){if(!o.isConnected)return;const dt=Math.min(50,ms-(cv.t||ms));cv.t=ms;const c=cv.getContext('2d'),P=v=>v*6;
+const path=(pts,col,wd)=>{c.strokeStyle=col;c.lineWidth=wd;c.lineCap=c.lineJoin='round';c.beginPath();pts.forEach((p,k)=>k?c.lineTo(P(p[0]),P(p[1])):c.moveTo(P(p[0]),P(p[1])));c.stroke()};
+const dot=(p,rad,col)=>{c.fillStyle=col;c.beginPath();c.arc(P(p[0]),P(p[1]),rad,0,7);c.fill()};
+const text=(t,x,y,size)=>{c.fillStyle='#fff';c.font=`600 ${size}px Barlow,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(t,P(x),P(y))};
+c.fillStyle='#4a686d';c.fillRect(0,0,600,600);
+const poly=(pts,col)=>{c.fillStyle=col;c.beginPath();pts.forEach((p,k)=>k?c.lineTo(P(p[0]),P(p[1])):c.moveTo(P(p[0]),P(p[1])));c.fill()};
+const both=f=>{f(v=>v);f(v=>[100-v[0],100-v[1]])};
+both(m=>{poly([[13,21],[21,13],[76,13],[50,39],[39,50],[13,76]].map(m),'#35525a');
+[[18,30],[24,19],[36,17],[52,18],[63,22],[30,28],[44,27],[17,45],[25,40],[19,60],[29,52],[40,40],[54,31]].forEach((p,k)=>path([m(p),m([p[0]+(k%3)*2+1,p[1]+(k%2?3:-2)])],'#26404a',17))});
+path([[14,14],[86,86]],'#23747c',40);
+const lanes=[[[8,92],[8,17],[17,8],[92,8]],[[8,92],[92,8]],[[8,92],[83,92],[92,83],[92,8]]];
+lanes.forEach(l=>path(l,'#6d8b8ecc',34));
+for(const d of[0,1]){dot(BASE[d],150,d?'#6e2f3f':'#24506f');dot(BASE[d],s.end&&g[n]!=d&&s.vis&&s.vis[g[n]]>=9?12:30,d?'#d6455d':'#35a7e0')}
+lanes.forEach(l=>{const len=l.slice(1).map((p,k)=>Math.hypot(p[0]-l[k][0],p[1]-l[k][1])),tot=len.reduce((x,y)=>x+y);for(const d of[0,1])for(let m=0;m<3;m++){let q=((s.m*3+ms/900+m*14)%42+6);if(d)q=tot-q;let k=0;while(q>len[k]&&k<len.length-1)q-=len[k++];const u=q/len[k];for(let z=0;z<3;z++)dot([l[k][0]+(l[k+1][0]-l[k][0])*u+z*1.3,l[k][1]+(l[k+1][1]-l[k][1])*u-z*1.3],4,d?'#ff8a9a':'#8fe4ff')}});
+[[25,57,'#c95be0'],[52,76,'#c95be0'],[19,49,'#6fe07a'],[38,71,'#6fe07a'],[62,85,'#e8b04b']].forEach(([x,y,col])=>both(m=>{dot(m([x,y]),8,col);dot(m([x+3,y+1]),5,col)}));
+[[33,33,'Turtle'],[67,67,'Lord']].forEach(([x,y,t])=>{dot([x,y],40,'#1f8a8c');dot([x,y],25,'#14575f');text(t,x,y,15)});
+s.vis=s.vis||[0,0];s.fx=s.fx||[0,0];for(const i of[0,1])if(s.vis[i]<s.t[i]){const q=tw(1-i,s.vis[i]),near=j=>D.slice(j*5+1,j*5+5).some(p=>!p.dead&&Math.hypot(p.x-q[0],p.y-q[1])<10);s.def=s.def||[];s.def[i]=near(1-i);if(!paused&&near(i))s.fx[i]+=dt*fast*(s.def[i]?.45:1);if(s.fx[i]>1000){s.vis[i]++;s.fx[i]=0}}
+for(const d of[0,1])for(let k=0;k<9;k++){const[x,y]=tw(d,k),col=d?'#ff5d78':'#5fd0ff',i=1-d;if(k<s.vis[i]){[[-1.5,2],[0,1.4],[1.6,2.2]].forEach(([u,v])=>dot([x+u,y+v],4,'#2b2f33'));continue}const falling=k==s.vis[i]&&s.vis[i]<s.t[i]&&s.fx[i]>0;c.globalAlpha=falling?1-.7*s.fx[i]/1000:1;if(falling){dot([x,y],12+s.fx[i]/35,'#ff9d2e66');dot([x,y],6+s.fx[i]/80,'#ffd23f99');if(s.def[i]){const z=Math.floor(ms/150)%2?4.5:3;path([[x-z,y-z],[x+z,y+z]],'#fff',3);path([[x+z,y-z],[x-z,y+z]],'#fff',3)}}poly([[x-2.3,y+2.6],[x-.8,y-1],[x+.8,y-1],[x+2.3,y+2.6]],col);dot([x,y-2],7,col);path([[x-2.6,y-1.6],[x,y-.3],[x+2.6,y-1.6]],col,3);c.globalAlpha=1}
+D.forEach((d,k)=>{const side=k<5?0:1,role=k%5;const[gy,,fk,ro]=X[n][side],mir=p=>side?[100-p[0],100-p[1]]:p;
+const goldLane=side?[[90,66],[89,74]]:[[66,90],[74,89]];
+const route=[
+side?[[32,11],[23,9],[27,13]]:[[11,32],[9,23],[13,27]],
+[[25,57],[19,49],[38,71],[52,76],[62,85]].map(mir),
+[[45,55],[47,53],[45,55],[30,50],[45,55],[47,53],[52,70]].map(mir),
+goldLane,
+[ro==2?goldLane[0]:mir([[30,66],[40,58],0,[70,38]][ro]),mir([42,44]),mir([56,60])]][role];
+let t=route[Math.floor((ms*fast+k*900)/[1400,3500,2500,2600,3000][role])%route.length];
+d.job=['duel lane','farm jungle','clear wave','laning','open map'][role];
+if(role==0){const duel=side?[[19,10],[15.5,12.5],[20,11],[15,11]]:[[10,19],[12.5,15.5],[11,20],[11,15]],trip=side?[[45,12],[60,22],[68,34],[52,20]]:[[20,30],[30,38],[44,46],[24,34]],pts=side?[...duel,...duel,...trip]:[...duel,...trip,...duel],q=Math.floor((ms*fast+side*4200)/1800)%pts.length;t=trip.includes(pts[q])?pts[q]:duel[Math.floor(ms*fast/450)%4];d.job='adu mekanik';if(trip.includes(t))d.job=side?'rotasi jungle':'rotasi river'}
+if(role==3){const rt=x=>(line([a,b][x])[3]||{v:60}).v,press=rt(side)>rt(1-side)||(rt(side)==rt(1-side)&&!side),pts=press?[[72,89],[81,89],[76,85]]:[[63,90],[67,91],[62,85]],p=pts[Math.floor(ms*fast/(press?1700:3300))%3];t=side?[p[1],p[0]]:p;d.job=press?'zoning':'farm aman'}
+if(role==3){const push=(gy==1?5:gy==3?-4:0)+(fk&&role==[0,2,3][fk-1]?3:0);t=[t[0]+(side?-push:push)*(role==0?0:1),t[1]+(side?push:-push)*(role==0?1:0)]}
+if(F&&!d.dead){let join=s.end||(s.tf>0);if(s.plan){const r=s.plan.r,obj=r>=.55&&r<.75,L=laneOf(F);if(obj||side==s.plan.i)join=obj?(s.m*kj>=8||role!=3):(role==1||role==4||role==2||role==L)}
+if(join){const off=(side?[[5,-10],[2,-3],[12,-4],[9,-13],[-4,-10]]:[[-10,-3],[-3,2],[-7,10],[-13,5],[0,9]])[role];t=[F[0]+off[0],F[1]+off[1]];d.job=role==4?'inisiasi':'rotasi'}}
+const ta=!(s.tf&&!s.end)&&s.vis&&s.vis[side]<s.t[side]&&role>0;if(ta&&!d.dead){const p=tw(1-side,s.vis[side]),o2=[[0,0],[-4,-2],[-1,4],[-5,3],[1,-5]][role],m=side?-1:1;t=[p[0]+o2[0]*m,p[1]+o2[1]*m];d.job='push turret'}
+const df=!(s.tf&&!s.end)&&!ta&&s.vis&&s.vis[1-side]<s.t[1-side]&&role>0;if(df&&!d.dead){const p=tw(side,s.vis[1-side]),o3=[[0,0],[-3,5],[-7,1],[-1,8],[-8,6]][role],m=side?-1:1;t=[p[0]+o3[0]*m,p[1]+o3[1]*m];d.job='defend'}
+const inK=KL&&!KL.done&&(KL.a==d||KL.v.includes(d));if(inK)t=[KL.at[0]+(side?3:-3),KL.at[1]+(side?-3:3)];
+if(!paused&&!d.dead){const dx=t[0]-d.x,dy=t[1]-d.y,len=Math.hypot(dx,dy),q=len>.1?Math.min(1,(inK||ta||df?.027:.017)*dt*fast/len):0;d.x+=dx*q;d.y+=dy*q}
+c.globalAlpha=d.dead?.4:1;const ring=side?'#ff4f72':'#6fe3ff';if(KL&&KL.a==d)dot([d.x,d.y],30,'#ffd23f');dot([d.x,d.y],24,ring);dot([d.x,d.y],19,side?'#5a1e30':'#17405c');text(['EXP','JG','MID','GOLD','ROAM'][role],d.x,d.y,13);text(d.dead?d.name+' (mati)':d.name,d.x,d.y+5.4,15);c.globalAlpha=1});
+if(s.tf>1&&!s.end){dot(F,70+Math.sin(ms/120)*8,'#ffd23f33');for(let q=0;q<6;q++){const x=F[0]+((q*7+Math.floor(ms/130)*5)%17)-8,y=F[1]+((q*11+Math.floor(ms/130)*3)%17)-8;path([[x-2,y-2],[x+2,y+2]],q%2?'#fff':'#ffd23f',3);path([[x+2,y-2],[x-2,y+2]],q%2?'#fff':'#ffd23f',3)}}
+{const E=[D[0],D[5]],[A,B]=E,dist=Math.hypot(A.x-B.x,A.y-B.y),fight=!A.dead&&!B.dead&&dist<12;
+if(!paused&&!s.end){if(fight){s.hit=(s.hit||0)+dt*fast;if(s.hit>400){s.hit=0;const rt=x=>(line([a,b][x])[0]||{v:60}).v,v=rnd(1)<.5+(rt(0)-rt(1))/60?1:0,x=E[v],y=E[1-v];x.hp=(x.hp??100)-8-rnd(10);if(x.hp<=0){if((s.solo||0)<2){s.solo=(s.solo||0)+1;x.dead=2;x.hp=y.hp=100;[x.x,x.y]=BASE[v];rec(y,x);s.k[1-v]++;s.gold[1-v]+=450;s.feed.unshift(`${Math.floor(s.m*kj)}' Solo kill! ${y.name} menumbangkan ${x.name} di lane EXP`);show()}else x.hp=15}}}else if(dist>16)E.forEach(p=>p.hp=Math.min(100,(p.hp??100)+dt*.01))}
+if(fight){const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,r=(s.hit||0)<200?3:1.5;path([[mx-r,my-r],[mx+r,my+r]],'#ffd23f',5);path([[mx+r,my-r],[mx-r,my+r]],'#ffd23f',5)}}
+if(!paused&&!s.end)s.el=(s.el||0)+dt*fast;const jam=o.querySelector('#jam');if(jam){const det=Math.floor((s.m+(s.end?0:Math.min(1,(s.el||0)/2300)))*kj*60);jam.textContent=`Game ${n+1}, ${Math.floor(det/60)}:${String(det%60).padStart(2,'0')}`}
+if(KL){if(!KL.done){if(!paused)KL.time+=16*fast;if(KL.time>2300||[KL.a,...KL.v].every(d=>Math.hypot(d.x-KL.at[0],d.y-KL.at[1])<7))resolve()}else{path([[KL.a.x,KL.a.y],KL.at],'#ffd23f',4);const[x,y]=KL.at;path([[x-3,y-3],[x+3,y+3]],'#ff3b3b',9);path([[x+3,y-3],[x-3,y+3]],'#ff3b3b',9);c.fillStyle='#000c';c.fillRect(20,40,560,44);text('⚔ '+KL.msg,50,10.4,20)}}
+requestAnimationFrame(paint)}
+const any=l=>l[Math.floor(rnd(l.length))],names=t=>line(t).map(p=>p?p.n:'Rookie');
+function begin(){F=null;KL=null;D=[a,b].flatMap((t,d)=>names(t).map(name=>({name,x:BASE[d][0],y:BASE[d][1],dead:0})));s={m:0,i:0,k:[0,0],t:[0,0],gold:[2500,2500],feed:['Draft selesai, game dimulai!'],end:0};show();timer=setInterval(step,2300/fast)}
+function step(){if(paused)return;s.el=0;D.forEach(d=>d.dead=Math.max(0,d.dead-1));resolve();const win=g[n],T=[a,b];if(s.push>0){s.push--;s.m++;return show()}
+if((s.f=(s.f||0)+1)<=2){s.m++;s.gold[0]+=900;s.gold[1]+=900;s.feed.unshift(`${Math.floor(s.m*kj)}' Kedua tim farming di lane dan jungle`);return show()}
+{const nx=s.done||0,when=[Math.round((lim-1)*.4),Math.round((lim-1)*.7),lim-1];
+if(!s.plan&&nx<3&&s.i>=when[nx]){s.tf=(s.tf||0)+1;s.m++;if(s.tf==1){const all=[[[33,33],'area Turtle'],[[67,67],'area Lord'],[[50,50],'mid'],[[22,22],'lane EXP'],[[78,78],'lane Gold'],[[30,66],'jungle tim biru'],[[70,34],'jungle tim merah']].filter(x=>!s.spot||x[1]!=s.spot[1]);s.spot=all[Math.floor(rnd(all.length))]}F=s.spot[0];const jam=Math.floor(s.m*kj);
+if(s.tf==1)s.feed.unshift(`${jam}' TEAMFIGHT ${nx+1}! Kedua tim berkumpul 5 lawan 5 di ${s.spot[1]}`);
+else if(s.tf==2)s.feed.unshift(`${jam}' Inisiasi dibuka, skill dikeluarkan semua!`);
+else{const w=nx==2||rnd(1)<.7?win:1-win,l=1-w,v=D.slice(l*5,l*5+5).filter(p=>!p.dead).slice(0,nx==2?4:3),u=D[w*5+Math.floor(rnd(5))];if(!u.dead){u.dead=2;u.x=BASE[w][0];u.y=BASE[w][1];s.k[l]++}s.k[w]+=v.length;s.gold[w]+=450*v.length+900;s.t[w]=w==win?Math.max(s.t[w],3*(nx+1)):Math.min(6,s.t[w]+3);KL={a:D[w*5+3],v,at:F,time:0,msg:T[w]+' menang teamfight!',done:0};s.feed.unshift(`${jam}' ${T[w]} memenangkan teamfight, sekarang push turret!`);s.tf=0;s.done=nx+1;s.push=3}
+return show()}}
+if(!s.plan&&s.i<lim-1){let st=X[n][win][0],i=rnd(1)<(s.i<6?.5+[0,.2,.05,-.2][st]:.68+[0,-.08,.04,.14][st])?win:1-win,r=rnd(1)<.4?[.65,.9,.2][X[n][i][4]]:rnd(1);s.m++;move(i,r,-1);s.plan={i,r,at:F};s.feed.unshift(`${Math.floor(s.m*kj)}' ${T[i]} mulai rotasi ${r<.55?'untuk gank':r<.75?(s.m*kj<8?'ke Turtle':'ke Lord'):'menekan lane'}`);return show()}
+s.i++;s.m+=1+Math.floor(rnd(2));
+if(s.i>=lim){s.end=1;w[win]++;if(!LIVE.sc){D.forEach(p=>{const q=st(p);if(q)q.g++});save()}s.t[win]=9;s.gold[win]+=3000;s.feed.unshift(`${T[win]} menghancurkan base dan memenangkan game ${n+1}!`);clearInterval(timer);move(win,3,-1);return show()}
+const st=X[n][win][0],i=s.plan.i,p=any((l=>l.length?l:names(T[i]))(names(T[i]).filter((_,x)=>!D[i*5+x].dead&&[1,4,laneOf(s.plan.at)].includes(x)))),j=Math.floor(rnd(5)),v=names(T[1-i])[j],r=s.plan.r,at=s.plan.at;s.plan=null;let e,gold;
+if(r<.55){const c=rnd(1)<.15?2:1,vs=[...new Set([laneOf(at),...[0,1,2,3,4].map(x=>(j+x)%5)])].filter(x=>!D[(1-i)*5+x].dead).slice(0,c);s.k[i]+=vs.length;gold=450*vs.length;s.kill=vs.length?{i,p,vs}:null;e=vs.length?`⚔️ ${p} (${T[i]}) membunuh ${vs.map(x=>names(T[1-i])[x]).join(', ')}`:`${T[i]} menekan lawan`}
+else if(r<.75){gold=900;e=s.m*kj<8?`${T[i]} mengamankan Turtle`:`${p} mencuri momentum, Lord untuk ${T[i]}!`}
+else{gold=300;e=`${T[i]} menguasai lane lawan`}
+move(i,r,j,at);s.gold[i]+=gold;s.gold[0]+=600;s.gold[1]+=600;s.feed.unshift(`${Math.floor(s.m*kj)}' ${e}`);show()}
+function show(){const last=n==g.length-1;o.innerHTML=`<div><div class="vs"><div class="big">${a}</div><div class="big">${w[0]} - ${w[1]}</div><div class="big">${b}</div></div>
+<div class="r"><span class="big">${s.k[0]} kill</span><small id="jam"></small><span class="big">${s.k[1]} kill</span></div>
+<div class="bar"><i style="width:${100*s.gold[0]/(s.gold[0]+s.gold[1])}%"></i></div>
+<div class="r"><span>${(s.gold[0]/1000).toFixed(1)}k gold, ${s.t[0]} turret</span><span>${(s.gold[1]/1000).toFixed(1)}k gold, ${s.t[1]} turret</span></div>
+${X[n].map((t,d)=>`<div class="r"><span><b>${[a,b][d]}</b><br><small>${t.map((v,k)=>OPT[k][1][v]).join(', ')}</small></span></div>`).join('')}${S.dp?`<div class="r"><span><small><b>${S.me}:</b> ${S.dp.my.join(', ')}<br><b>Lawan:</b> ${S.dp.op.join(', ')}</small></span></div>`:''}<p><button id="pz">${paused?'Lanjut':'Jeda'}</button> <button id="sp">Kecepatan ${fast}x</button> <button class="p" id="go">${s.end?(last?'Selesai':'Game berikutnya'):'Lewati game'}</button></p>${s.feed.map(f=>`<div class="r"><span>${f}</span></div>`).join('')}</div>`;
+o.querySelector('.bar').before(cv);
+o.querySelector('#pz').onclick=()=>{paused=!paused;show()};
+o.querySelector('#sp').onclick=()=>{fast=fast==1?3:1;if(!s.end){clearInterval(timer);timer=setInterval(step,2300/fast)}show()};
+o.querySelector('#go').onclick=()=>{paused=0;if(!s.end){while(!s.end)step()}else if(last){o.remove()}else{n++;begin()}}}
+begin();requestAnimationFrame(paint)}
+const OPT=[['Gaya main',['Seimbang','Agresif early','Kontrol objektif','Late game']],['Komposisi',['Teamfight','Pick-off','Split push','Lindungi Gold']],['Fokus lane',['Merata','EXP','Mid','Gold']],['Rotasi Roamer',['Ikut Jungler','Jaga Mid','Jaga Gold','Invade']],['Prioritas',['Turtle & Lord','Turret','Kill']]];
+const mine=()=>S.tx||(S.tx=[0,0,0,0,0]);
+function edge(n,t,m,u){const[g,c,f,r,p]=t,rt=(x,k)=>{const q=line(x)[k];return q?q.v:60};let e=0;
+if(u[1]==(c+3)%4)e+=2.5;if((g==1&&u[0]==3)||(g==3&&u[0]==2)||(g==2&&u[0]==1))e+=2;
+if(f){const k=[0,2,3][f-1];e+=Math.max(-3,Math.min(3,(rt(n,k)-rt(m,k))/3))}
+if(r==3)e+=rt(n,1)+rt(n,4)>rt(m,1)+rt(m,4)?2:-2;if(r==2&&c==3)e+=2;if(r==1)e+=.5;
+if((c==2&&p==1)||(c==1&&p==2)||(c==0&&p==0)||(g==1&&r==3))e+=1.5;return e}
+const tactics=()=>`<h2>Level</h2><div class="r"><label for="lv">Tingkat kesulitan</label><select id="lv" onchange="S.lv=+this.value;save()">${['Normal','Hard','Legend'].map((v,i)=>`<option value="${i}" ${(S.lv??1)==i?'selected':''}>${v}</option>`).join('')}</select></div><h2>Taktik</h2>${OPT.map(([l,o],k)=>`<div class="r"><label for="t${k}">${l}</label><select id="t${k}" onchange="mine()[${k}]=+this.value;save()">${o.map((v,i)=>`<option value="${i}" ${mine()[k]==i?'selected':''}>${v}</option>`).join('')}</select></div>`).join('')}<p><small>Counter komposisi: Pick-off &gt; Teamfight &gt; Lindungi Gold &gt; Split push &gt; Pick-off. Gaya: Agresif &gt; Late game &gt; Kontrol &gt; Agresif. Fokus lane untung jika pemainmu di lane itu lebih kuat. Invade butuh Jungler dan Roamer yang unggul. Padukan Split push + Turret, Pick-off + Kill, Teamfight + Turtle & Lord.</small></p>`;
+const laneOf=p=>p[0]<25||p[1]<25?0:p[0]>75||p[1]>75?3:2;
+function series(a,b,bo){const g=[],X=[];let x=0,y=0,need=(bo+1)/2;while(x<need&&y<need){let d=str(a)-str(b);
+let tx=null;if(a==S.me||b==S.me){const me=mine(),op=OPT.map(([,o],k)=>{const v=Math.floor(rnd(o.length-1));return v>=me[k]?v+1:v});const lv=S.lv??1,rate=[0,.35,.7][lv];if(rnd(1)<rate)op[1]=(me[1]+1)%4;if(rnd(1)<rate&&me[0])op[0]=[0,2,3,1][me[0]];d+=(a==S.me?-1:1)*[0,3.5,7][lv]+(a==S.me?1:-1)*(S.chem||0)*.4+(a==S.me?1:-1)*(S.db||0);tx=a==S.me?[me.slice(),op]:[op,me.slice()];d+=edge(a,tx[0],b,tx[1])-edge(b,tx[1],a,tx[0])}
+const h=rnd(1)<1/(1+10**(-d/14));h?x++:y++;g.push(h?0:1);X.push(tx)}if(a==S.me||b==S.me)LIVE={a,b,g,X};return[x,y]}
+function play(){if(S.champ)return;S.log=[];LIVE=null;
+if(S.k<S.w.length){for(const[a,b]of S.w[S.k]){const[x,y]=series(a,b,3);S.tab[a].m+=x>y;S.tab[b].m+=y>x;S.tab[a].g+=x-y;S.tab[b].g+=y-x;S.tab[a].k++;S.tab[b].k++;S.log.push(`${a} ${x}-${y} ${b}`);if(a==S.me||b==S.me){const won=(a==S.me)==(x>y);S.cash+=won?15:6}}
+S.k++;if(S.k==S.w.length){const s=rank();S.po={st:0,s:s.slice(0,6)};}}
+else{const P=S.po,go=(a,b,bo,l)=>{const[x,y]=series(a,b,bo);S.log.push(`${l}: ${a} ${x}-${y} ${b}`);return x>y?a:b};
+if(P.st==0){P.q=[go(P.s[2],P.s[5],5,'Play-in'),go(P.s[3],P.s[4],5,'Play-in')]}
+else if(P.st==1){P.f=[go(P.s[0],P.q[1],5,'Semifinal'),go(P.s[1],P.q[0],5,'Semifinal')]}
+else S.champ=go(P.f[0],P.f[1],7,'Grand Final');P.st++}
+S.tr=0;S.sc=0;S.dr=0;S.db=0;save();draw();if(LIVE)watch()}
+const rank=()=>Object.keys(S.tab).sort((a,b)=>S.tab[b].m-S.tab[a].m||S.tab[b].g-S.tab[a].g||str(b)-str(a));
+function buy(f,i){const p=S.t[f][i],c=price(p);if(S.cash<c||S.t[S.me].length>=8)return;S.cash-=c;S.t[f].splice(i,1);
+p.s=line(S.me)[p.r]?0:1;S.t[S.me].push(p);const cad=S.t[f].find(q=>q.r==p.r);if(cad)cad.s=1;else S.t[f].push({n:'Rookie '+ROLES[p.r],v:68,r:p.r,s:1});save();draw()}
+function sell(i){const x=S.t[S.me][i],val=price(x),h=Math.round(+document.getElementById('hj').value),wk=S.season+'-'+S.k+'-'+(S.po?S.po.st:0);ask=null;
+if(!(h>=1)){msg='Harga harus minimal 1.';return draw()}
+if(x.tolak==wk){msg=x.n+': belum ada tawaran baru, coba lagi pekan depan.';return draw()}
+if(Math.random()>(h<=val?1:(val*1.4-h)/(val*.4))){x.tolak=wk;msg=`Tidak ada tim yang mau membeli ${x.n} seharga ${h}.`;save();return draw()}
+const p=S.t[S.me].splice(i,1)[0];S.cash+=h;msg=`${p.n} terjual seharga ${h}.`;const c=S.t[S.me].find(q=>q.r==p.r);if(c&&p.s)c.s=1;save();draw()}
+function pick(i){const l=S.t[S.me];l.forEach(q=>{if(q.r==l[i].r)q.s=0});l[i].s=1;save();draw()}
+function train(i){const p=S.t[S.me][i];if(S.tr||p.v>=97)return;p.v+=1+(p.v<80);S.tr=1;save();draw()}
+const HERO=['Penjaga Api:2,Penjaga Air:3,Penjaga Angin:2,Penjaga Batu:2,Penjaga Petir:3,Penjaga Es:1,Penjaga Bayang:2,Penjaga Cahaya:2,Penjaga Besi:1,Penjaga Daun:2,Penjaga Pasir:2,Penjaga Bintang:1','Pemburu Api:2,Pemburu Air:2,Pemburu Angin:2,Pemburu Batu:3,Pemburu Petir:3,Pemburu Es:1,Pemburu Bayang:3,Pemburu Cahaya:2,Pemburu Besi:2,Pemburu Daun:2,Pemburu Pasir:3,Pemburu Bintang:2','Penyihir Api:3,Penyihir Air:2,Penyihir Angin:2,Penyihir Batu:3,Penyihir Petir:1,Penyihir Es:2,Penyihir Bayang:2,Penyihir Cahaya:3,Penyihir Besi:2,Penyihir Daun:2,Penyihir Pasir:1,Penyihir Bintang:2','Pemanah Api:3,Pemanah Air:2,Pemanah Angin:2,Pemanah Batu:2,Pemanah Petir:3,Pemanah Es:1,Pemanah Bayang:3,Pemanah Cahaya:2,Pemanah Besi:2,Pemanah Daun:2,Pemanah Pasir:2,Pemanah Bintang:2','Pelindung Api:2,Pelindung Air:3,Pelindung Angin:2,Pelindung Batu:2,Pelindung Petir:3,Pelindung Es:1,Pelindung Bayang:2,Pelindung Cahaya:2,Pelindung Besi:2,Pelindung Daun:2,Pelindung Pasir:3,Pelindung Bintang:2'].flatMap((l,r)=>l.split(',').map(x=>{const[n,v]=x.split(':');return{n,v:+v,r}}));
+function draft(done){const o=document.createElement('div');o.className='ov dr';document.body.appendChild(o);const seq=['mb','ob','mb','ob','mb','ob','mb','ob','mb','ob','m','o','o','m','m','o','o','m','m','o'],ban=[],P={m:[],o:[]},B={m:[],o:[]};let i=0;
+const free=who=>HERO.filter(h=>!ban.includes(h)&&!P.m.includes(h)&&!P.o.includes(h)&&!(who&&P[who].some(p=>p.r==h.r))&&(who||HERO.filter(x=>x.r==h.r&&!ban.includes(x)).length>2));
+const take=h=>{const t=seq[i];t[1]?(ban.push(h),B.m.push(h)):P[t].push(h);i++;next()};
+function next(){show();if(i<seq.length&&seq[i][0]=='o')setTimeout(()=>{if(!o.isConnected)return;const l=free(seq[i][1]?null:'o').map(h=>[h,h.v+Math.random()*1.5]).sort((x,y)=>y[1]-x[1]);const h=l[0][0];seq[i][1]?(ban.push(h),B.o.push(h)):P.o.push(h);i++;next()},1300)}
+function show(){const t=seq[i],names=l=>l.map(h=>h.n).join(', ')||'-',list=t&&t[0]=='m'?free(t[1]?null:'m'):[];const side=(who,nama)=>`<div class="kol ${who}"><b>${nama}</b><small>BAN</small>${[0,1,2,3,4].map(k=>`<div class="slot ban">${B[who][k]?B[who][k].n:''}</div>`).join('')}<small>PICK</small>${ROLES.map((r,k)=>{const h=P[who].find(x=>x.r==k);return `<div class="slot">${h?h.n:r}</div>`}).join('')}</div>`;
+o.innerHTML=`<div class="draf">${side('m','Timmu')}<div class="tengah"><h2>${!t?'Draft selesai':t[0]=='o'?(t[1]?'Lawan sedang BAN…':'Lawan sedang PICK…'):t[1]?'Giliranmu BAN':'Giliranmu PICK'}</h2>${t?ROLES.map((r,k)=>{const h=list.filter(x=>x.r==k);return h.length?`<div class="baris"><small>${r}</small>${h.map(x=>`<button data-h="${x.n}">${x.n}<br>${'\u2605'.repeat(x.v)}</button>`).join('')}</div>`:''}).join(''):'<p><button class="p" id="mulai">Mulai match</button></p>'}<p><button id="batal">Batal</button></p></div>${side('o','Lawan')}</div>`;
+o.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>take(HERO.find(h=>h.n==b.dataset.h)));o.querySelector('#batal').onclick=()=>o.remove();const go=o.querySelector('#mulai');if(go)go.onclick=()=>{const sum=l=>l.reduce((n,h)=>n+h.v,0),by=l=>l.slice().sort((x,y)=>x.r-y.r).map(h=>h.n);S.db=(sum(P.m)-sum(P.o))*.6;S.dp={my:by(P.m),op:by(P.o)};o.remove();done()}}
+next()}
+function preMatch(){const P=S.po,me=S.me,ikut=S.k<S.w.length?S.w[S.k].some(x=>x.includes(me)):(P.st==0?P.s.slice(2):P.st==1?[P.s[0],P.s[1],...P.q]:P.f).includes(me);ikut?draft(play):play()}
+function drill(k){if(S.dr)return;S.dr=1;if(!k){S.chem=Math.min(10,(S.chem||0)+1);S.note='Teamwork meningkat.'}else{const l=line(S.me).filter(p=>p&&p.v<97).sort(()=>Math.random()-.5).slice(0,2);l.forEach(p=>p.v++);S.note='Rating naik: '+(l.map(p=>p.n).join(', ')||'tidak ada')}save();draw()}
+function scrim(i){const n=Object.keys(S.t)[i];if(S.sc||!line(S.me).every(Boolean))return;draft(()=>{LIVE=null;const[x,y]=series(S.me,n,3);S.db=0;LIVE.sc=1;S.sc=1;S.chem=Math.min(10,(S.chem||0)+1);S.note=`Scrim vs ${n}: ${x}-${y}. Chemistry +1.`;save();draw();watch()})}
+function dbl(w){if(w.length==9)w.push(...w.map(m=>m.map(([x,y])=>[y,x])))}
+function next(){dbl(S.w);S.k=0;S.po=null;S.champ=null;S.log=[];S.season++;S.cash+=50;reset();save();draw()}
+const row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
+const btn=(t,f,c='',d=0)=>`<button class="${c}" onclick="${f}" ${d?'disabled':''}>${t}</button>`;
+const stat=p=>{const h=i=>[...p.n].reduce((x,c)=>(x*31+c.charCodeAt(0)+i*7)%997,i),at=['Mekanik','Map','Teamwork','Mental','Farm'].map((l,i)=>`${l} ${Math.max(40,Math.min(99,p.v+h(i+1)%11-5))}`).join(' · '),q=p.st;return `${at}<br>${q?`Game ${q.g} · K/D/A ${q.k}/${q.d}/${q.a} · KDA ${((q.k+q.a)/Math.max(1,q.d)).toFixed(1)}`:'Belum ada statistik match'}`};
+function draw(){
+if(!S){$.innerHTML=`<h1>Manajer Arena 5v5</h1><p>Pimpin satu tim liga, atau bangun timmu sendiri dengan dana 420.</p><div class="r"><input id="nm" maxlength="20" placeholder="Nama tim barumu" aria-label="Nama tim">${btn('Buat tim',"mk()",'p')}</div><h2>Ambil alih tim</h2>${Object.keys(DATA).map((n,i)=>row(n,btn('Pilih',`start(Object.keys(DATA)[${i}])`))).join('')}<p><small>Game orisinal. Semua tim, pemain, dan hero adalah fiktif.</small></p>`;return}
+const my=S.t[S.me];let h=`<h1>${S.me}</h1><small>Musim ${S.season}, dana <b class="o">${S.cash}</b>, kekuatan ${str(S.me).toFixed(1)}</small><nav>${[['main','Pertandingan'],['tim','Tim'],['scrim','Scrim'],['pasar','Transfer'],['klas','Klasemen']].map(([k,t])=>btn(t,`tab='${k}';ask=null;draw()`,tab==k?'p':'')).join('')}</nav>`;
+if(tab=='main'){const full=line(S.me).every(Boolean),m=S.w[S.k]&&S.w[S.k].find(x=>x.includes(S.me));
+h+=S.champ?`<h2>🏆 Juara: ${S.champ}</h2>${btn('Mulai musim baru','next()','p')}`:`<h2>${S.po?['Play-in','Semifinal','Grand Final'][S.po.st]:'Pekan '+(S.k+1)+' dari '+S.w.length}</h2><p>${S.po?(S.po.s.includes(S.me)?'Tim peringkat 6 besar bertanding.':'Timmu tidak lolos playoff.'):m?`<div class="vs">${[m[0],'VS',m[1]].map(t=>t=='VS'?'<div class="big">VS</div>':`<div><div class="big">${t}</div><small>${line(t).map(p=>p?p.n:'kosong').join('<br>')}</small></div>`).join('')}</div>`:'Timmu libur pekan ini.'}</p>${tactics()} ${btn('Draft & main','preMatch()','p',!full)}${full?'':'<p>Lengkapi 5 posisi di menu Transfer dulu.</p>'}`;
+h+=S.log.length?'<h2>Hasil terakhir</h2>'+S.log.map(l=>row(l.includes(S.me)?'<b class="o">'+l+'</b>':l,'')).join(''):''}
+if(tab=='scrim'){const full=line(S.me).every(Boolean);h+=`<h2>Latihan tim</h2><p><small>Chemistry ${S.chem||0}/10 (menambah kekuatan tim). Tiap pekan: satu drill dan satu scrim.</small></p>`+row('Drill teamwork<br><small>Chemistry +1</small>',btn('Latih','drill(0)','',S.dr))+row('Drill mekanik<br><small>Dua pemain inti rating +1</small>',btn('Latih','drill(1)','',S.dr||!full))+(S.note?`<p><b class="o">${S.note}</b></p>`:'')+'<h2>Scrim</h2><p><small>Bisa ditonton, tidak memengaruhi klasemen.</small></p>'+Object.keys(S.t).map((n,i)=>n==S.me?'':row(`${n}<br><small>kekuatan ${str(n).toFixed(1)}</small>`,btn('Scrim',`scrim(${i})`,'',S.sc||!full))).join('')}
+if(tab=='tim')h+=(msg?`<p><b class="o">${msg}</b></p>`:'')+'<p><small>Satu kali latihan per pekan.</small></p>'+(my.map((p,i)=>row(`${p.s?'⭐ ':''}${p.n}<br><small>${ROLES[p.r]}, rating ${p.v}<br>${stat(p)}</small>`,(p.s?'':btn('Mainkan',`pick(${i})`))+btn('Latih',`train(${i})`,'',S.tr)+(ask==i?`<input id="hj" type="number" inputmode="numeric" min="1" value="${Math.ceil(price(p)*.8)}" aria-label="Harga jual" style="width:90px"><small>pasar ${price(p)}</small>`+btn('Konfirmasi jual',`sell(${i})`,'p')+btn('Batal','ask=null;draw()'):btn('Jual',`ask=${i};msg='';draw()`)))).join('')||'<p>Belum ada pemain. Beli di menu Transfer.</p>');
+if(tab=='pasar'){const l=[];for(const n in S.t)if(n!=S.me)S.t[n].forEach((p,i)=>l.push({p,n,i}));
+h+='<p><small>Maksimal 8 pemain.</small></p>'+ROLES.map((r,k)=>`<h2>${r}</h2>`+l.filter(x=>x.p.r==k).sort((a,b)=>b.p.v-a.p.v).map(({p,n,i})=>row(`${p.n} <br><small>${n}<br>${stat(p)}</small>`,btn('Beli '+price(p),`buy(Object.keys(S.t)[${Object.keys(S.t).indexOf(n)}],${i})`,'',S.cash<price(p)||my.length>=8))).join('')).join('')}
+if(tab=='klas')h+=rank().map((n,i)=>row(`${i+1}. ${n==S.me?'<b class="o">'+n+'</b>':n}`,`${S.tab[n].m}-${S.tab[n].k-S.tab[n].m} (${S.tab[n].g>0?'+':''}${S.tab[n].g})`)).join('');
+$.innerHTML=h+'<p>'+btn('Hapus karier',"wipe(this)")+'</p>'}
+function mk(){const v=document.getElementById('nm').value.replace(/[<>&"']/g,'').trim();start(v&&!DATA[v]?v:'Tim Saya')}
+function wipe(b){if(b.dataset.y){S=null;try{localStorage.removeItem(K)}catch(e){}draw()}else{b.dataset.y=1;b.textContent='Ketuk lagi untuk menghapus'}}
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(S&&!S.po)dbl(S.w);
+draw();
+</script></body></html>
